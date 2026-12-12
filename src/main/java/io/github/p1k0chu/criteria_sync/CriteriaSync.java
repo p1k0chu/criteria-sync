@@ -6,9 +6,14 @@ import com.google.gson.reflect.TypeToken;
 import io.github.p1k0chu.criteria_sync.constants.AdvancementIDConstants;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+//? >=26.4
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+//? >=26.4
+import net.minecraft.server.permissions.PermissionLevel;
 //? >=26.1
 import net.minecraft.server.permissions.Permissions;
 
@@ -26,7 +31,9 @@ import java.util.Set;
 import static io.github.p1k0chu.criteria_sync.constants.AdvancementIDConstants.DEFAULT_BLOCKLIST;
 
 public class CriteriaSync implements ModInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("criteria-sync");
+    public static final String MOD_ID = "criteria-sync";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final Gson GSON = new GsonBuilder()
             .setPrettyPrinting()
             //? >=26.1 {
@@ -49,9 +56,11 @@ public class CriteriaSync implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
             dispatcher.register(Commands.literal("criteriasync")
                     .then(Commands.literal("reloadconfig")
-                            //? >=26.1 {
-                            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
-                            //? } else
+                            //? if >=26.4 {
+                            .requires(PermissionPredicates.require(id("reloadconfig"), PermissionLevel.ADMINS))
+                            //? } elif >=26.1 {
+                            /*.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                            *///? } else
                             //.requires(source -> source.hasPermission(3))
                             .executes(ctx -> {
                                 try {
@@ -101,5 +110,12 @@ public class CriteriaSync implements ModInitializer {
 
     public static boolean isAdvancementBlocked(String id) {
         return advancementsBlocked.contains(id);
+    }
+
+    public static Identifier id(String path) {
+        //? 1.20.2 {
+        /*return new Identifier(MOD_ID, path);
+        *///? } else
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

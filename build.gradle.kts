@@ -29,6 +29,9 @@ dependencies {
     "minecraft"("com.mojang:minecraft:${sc.current.version}")
     modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
     fapi("fabric-command-api-v2")
+    if (sc.current.parsed >= "26.4") {
+        fapi("fabric-permission-api-v1")
+    }
 
     if (obfuscated) {
         "mappings"(loom.officialMojangMappings())
